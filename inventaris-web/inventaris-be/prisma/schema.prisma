@@ -30,6 +30,8 @@ model Product {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
+  @@index([categoryId]) // dipakai filter ?categoryId=, count per kategori, relasi
+  @@index([createdAt]) // dipakai ORDER BY createdAt DESC (default daftar produk)
   @@map("products")
 }
 
