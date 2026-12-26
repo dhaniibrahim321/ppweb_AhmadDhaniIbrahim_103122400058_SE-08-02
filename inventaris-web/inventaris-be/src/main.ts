@@ -1,6 +1,6 @@
 import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import helmet from 'helmet';
+import * as helmetModule from 'helmet';
 import { AppModule } from './app.module.js';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
 
@@ -18,7 +18,7 @@ function parseCorsOrigins(raw?: string): string | string[] {
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  app.use(helmet());
+  app.use(helmetModule.default());
   app.enableCors({ origin: parseCorsOrigins(process.env.CORS_ORIGIN) });
   app.useGlobalPipes(
     new ValidationPipe({
