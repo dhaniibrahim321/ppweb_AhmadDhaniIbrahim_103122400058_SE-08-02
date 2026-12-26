@@ -4,11 +4,22 @@ import helmet from 'helmet';
 import { AppModule } from './app.module.js';
 import { HttpExceptionFilter } from './common/filters/http-exception.filter.js';
 
+function parseCorsOrigins(raw?: string): string | string[] {
+  if (!raw || raw.trim() === '') {
+    return 'http://localhost:5173';
+  }
+  const origins = raw
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+  return origins.length === 1 ? origins[0] : origins;
+}
+
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
   app.use(helmet());
-  app.enableCors({ origin: 'http://localhost:5173' });
+  app.enableCors({ origin: parseCorsOrigins(process.env.CORS_ORIGIN) });
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -18,6 +29,6 @@ async function bootstrap() {
   );
   app.useGlobalFilters(new HttpExceptionFilter());
 
-  await app.listen(3001);
+  await app.listen(process.env.PORT ?? 3001);
 }
-bootstrap();
+void bootstrap();
