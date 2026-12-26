@@ -126,6 +126,111 @@ td {
   color: inherit;
   border: none;
 }
+.ai-box {
+  border: 1px solid #2563eb55;
+  background: #2563eb0d;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 14px;
+}
+.ai-box-title {
+  margin: 0 0 4px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.ai-box-hint {
+  margin: 0 0 10px;
+  font-size: 0.82rem;
+  opacity: 0.8;
+}
+.ai-composer {
+  border: 1px solid #8886;
+  border-radius: 12px;
+  background: Canvas;
+  padding: 10px 12px 8px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.ai-composer:focus-within {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px #2563eb26;
+}
+.ai-composer textarea {
+  font: inherit;
+  width: 100%;
+  min-height: 76px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  box-sizing: border-box;
+  resize: vertical;
+  line-height: 1.45;
+  outline: none;
+}
+.ai-composer-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6px;
+  gap: 8px;
+}
+.ai-composer-shortcut {
+  font-size: 0.78rem;
+  opacity: 0.65;
+}
+.ai-send-btn {
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  transition: background-color 0.15s ease, transform 0.12s ease, opacity 0.15s ease;
+}
+.ai-send-btn:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+.ai-send-btn:active:not(:disabled) {
+  transform: scale(0.95);
+}
+.ai-send-btn:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+.ai-spinner {
+  animation: ai-spin 0.8s linear infinite;
+}
+@keyframes ai-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.ai-notice {
+  background: #2563eb18;
+  border: 1px solid #2563eb66;
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.85rem;
+}
+.ai-notice button {
+  background: transparent;
+  color: inherit;
+  border: none;
+  padding: 0 6px;
+}
 @media (max-width: 640px) {
   .grid {
     grid-template-columns: 1fr;

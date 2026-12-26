@@ -41,6 +41,9 @@ function InventoryApp({ user, onLogout }: InventoryAppProps) {
   const [form, setForm] = useState<ProductInput>(emptyForm);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [newCategory, setNewCategory] = useState("");
+  const [aiPrompt, setAiPrompt] = useState("");
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiDraftActive, setAiDraftActive] = useState(false);
   const [error, setError] = useState("");
 
   async function loadCategories() {
@@ -79,6 +82,7 @@ function InventoryApp({ user, onLogout }: InventoryAppProps) {
       else await api.createProduct(form);
       setForm(emptyForm);
       setEditingId(null);
+      setAiDraftActive(false);
       await Promise.all([loadProducts(), loadCategories()]);
     } catch (err) {
       setError(toMessage(err));
@@ -87,6 +91,7 @@ function InventoryApp({ user, onLogout }: InventoryAppProps) {
 
   function startEdit(p: Product) {
     setEditingId(p.id);
+    setAiDraftActive(false);
     setForm({
       name: p.name,
       sku: p.sku,
@@ -101,7 +106,29 @@ function InventoryApp({ user, onLogout }: InventoryAppProps) {
 
   function cancelEdit() {
     setEditingId(null);
+    setAiDraftActive(false);
     setForm(emptyForm);
+  }
+
+  async function handleGenerateDraft() {
+    const trimmed = aiPrompt.trim();
+    if (trimmed.length < 3) {
+      setError("Masukkan catatan produk minimal 3 karakter untuk membuat draf AI.");
+      return;
+    }
+    setError("");
+    setAiLoading(true);
+    try {
+      const draft = await api.draftProduct(trimmed);
+      setEditingId(null);
+      setForm(draft);
+      setAiPrompt("");
+      setAiDraftActive(true);
+    } catch (err) {
+      setError(toMessage(err));
+    } finally {
+      setAiLoading(false);
+    }
   }
 
   async function handleDeleteProduct(p: Product) {
@@ -196,6 +223,93 @@ function InventoryApp({ user, onLogout }: InventoryAppProps) {
 
       <section className="card">
         <h2>{editingId ? "Edit Produk" : "Tambah Produk"}</h2>
+
+        {!editingId && (
+          <div className="ai-box">
+            <p className="ai-box-title">Asisten Inventaris AI</p>
+            <p className="ai-box-hint">
+              Tulis catatan barang masuk atau stok baru, asisten akan menyiapkan
+              isian form produk untuk Anda tinjau.
+            </p>
+            <div className="ai-composer">
+              <textarea
+                rows={3}
+                placeholder="Misal: Beras Pandan Wangi 5kg harga 75000 stok 20 batas menipis 5"
+                value={aiPrompt}
+                onChange={(e) => setAiPrompt(e.target.value)}
+                onKeyDown={(e) => {
+                  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+                    e.preventDefault();
+                    void handleGenerateDraft();
+                  }
+                }}
+                disabled={aiLoading}
+              />
+              <div className="ai-composer-footer">
+                <span className="ai-composer-shortcut">
+                  {aiLoading ? "Menyiapkan isian produk..." : ""}
+                </span>
+                <button
+                  type="button"
+                  className="ai-send-btn"
+                  aria-label="Kirim ke Asisten Inventaris AI"
+                  title="Kirim"
+                  onClick={handleGenerateDraft}
+                  disabled={aiLoading || aiPrompt.trim().length < 3}
+                >
+                  {aiLoading ? (
+                    <svg
+                      className="ai-spinner"
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+                    </svg>
+                  ) : (
+                    <svg
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M12 19V5" />
+                      <path d="m5 12 7-7 7 7" />
+                    </svg>
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {aiDraftActive && (
+          <div className="ai-notice" role="status">
+            <span>
+              Isian form telah disiapkan oleh Asisten Inventaris AI. Silakan
+              tinjau atau sesuaikan kembali sebelum menekan{" "}
+              <strong>Tambah Produk</strong>.
+            </span>
+            <button
+              type="button"
+              title="Tutup pemberitahuan"
+              onClick={() => setAiDraftActive(false)}
+            >
+              &times;
+            </button>
+          </div>
+        )}
+
         <form className="grid" onSubmit={handleSubmit}>
           <label>
             Nama

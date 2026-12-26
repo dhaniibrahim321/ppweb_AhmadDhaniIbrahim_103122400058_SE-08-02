@@ -127,3 +127,25 @@ Content-Type: application/json
 ### G4. Hapus kategori yang masih punya produk (harus 400)
 DELETE {{baseUrl}}/categories/{{categoryId}}
 Authorization: Bearer {{login.response.body.accessToken}}
+
+### --- AI (MODUL 13) ---
+
+### 19. AI draft produk TANPA token -> 401
+POST {{baseUrl}}/ai/draft-product
+Content-Type: application/json
+
+{ "prompt": "Teh Botol Sosro 450ml minuman harga 5500 stok 24" }
+
+### 20. AI draft produk prompt terlalu pendek -> 400
+POST {{baseUrl}}/ai/draft-product
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{ "prompt": "ab" }
+
+### 21. AI draft produk prompt valid -> 200 (hanya mengembalikan draf, belum disimpan ke DB)
+POST {{baseUrl}}/ai/draft-product
+Authorization: Bearer {{login.response.body.accessToken}}
+Content-Type: application/json
+
+{ "prompt": "Kopi Susu Gula Aren 250ml minuman harga 15000 stok 12 batas menipis 4" }

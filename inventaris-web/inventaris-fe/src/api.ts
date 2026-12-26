@@ -84,4 +84,10 @@ export const api = {
     }),
   deleteProduct: (id: string) =>
     request<void>(`/products/${id}`, { method: "DELETE" }),
+
+  draftProduct: (prompt: string) =>
+    request<ProductInput>("/ai/draft-product", {
+      method: "POST",
+      body: JSON.stringify({ prompt }),
+    }),
 };
